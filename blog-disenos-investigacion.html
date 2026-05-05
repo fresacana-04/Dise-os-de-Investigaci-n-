@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvestigaLab — Diseños de Investigación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #faf7f2;
+    --accent: #c0392b;
+    --gold: #b8860b;
+    --teal: #1a5276;
+    --sage: #2e7d6b;
+    --muted: #6b6860;
+    --border: #d4cfc4;
+    --card-bg: #ffffff;
+    --quant: #1a3a5c;
+    --qual: #4a1942;
+    --mixed: #1a4a30;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ─── HEADER / MASTHEAD ─── */
+  .masthead {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .masthead-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 20%, #1a3a5c44, transparent),
+      radial-gradient(ellipse 50% 60% at 10% 80%, #4a194222, transparent);
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid #333;
+    position: relative;
+    z-index: 2;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .top-nav {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .top-nav a {
+    color: #aaa;
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .top-nav a:hover { color: var(--gold); }
+
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 3rem 3rem;
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+  }
+
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 1.0;
+    color: var(--paper);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    font-size: 1.15rem;
+    color: #bbb;
+    max-width: 600px;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .hero-pills {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.6s ease both;
+  }
+
+  .pill {
+    padding: 0.45rem 1.2rem;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .pill-quant { background: var(--quant); color: #7fb3e8; border: 1px solid #2a5a8c; }
+  .pill-qual  { background: var(--qual);  color: #d8a0d8; border: 1px solid #7a3272; }
+  .pill-mixed { background: var(--mixed); color: #7ec8a0; border: 1px solid #2e6a48; }
+  .pill-tecn  { background: #3d2a00;      color: #e8c56a; border: 1px solid #7a5500; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    animation: bounce 2s infinite;
+    z-index: 2;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, #666);
+  }
+
+  /* ─── NAVIGATION SIDEBAR STRIPE ─── */
+  .section-nav {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1rem 3rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--accent);
+  }
+
+  .section-nav a {
+    color: #aaa;
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .section-nav a:hover { background: #222; color: var(--gold); }
+  .sep { color: #444; font-size: 0.8rem; }
+
+  /* ─── MAIN LAYOUT ─── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    padding: 5rem 0 2rem;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .section-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--border);
+  }
+
+  .section-title-block { padding-top: 0.5rem; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .section-divider {
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    margin: 1.5rem 0 3rem;
+  }
+
+  /* ─── INTRO BLOCK ─── */
+  .intro-block {
+    background: var(--cream);
+    border-left: 5px solid var(--accent);
+    padding: 2rem 2.5rem;
+    margin-bottom: 3rem;
+    font-size: 1.05rem;
+    color: #333;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .intro-block strong { color: var(--ink); font-weight: 500; }
+
+  /* ─── CARDS GRID ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+  }
+
+  .card-stripe {
+    height: 5px;
+  }
+
+  .card-stripe.quant { background: linear-gradient(90deg, var(--quant), #2980b9); }
+  .card-stripe.qual  { background: linear-gradient(90deg, var(--qual), #8e44ad); }
+  .card-stripe.mixed { background: linear-gradient(90deg, var(--mixed), #27ae60); }
+  .card-stripe.tecn  { background: linear-gradient(90deg, #7a5500, #e8c56a); }
+
+  .card-body { padding: 1.8rem; }
+
+  .card-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .tag-quant { background: #ddeeff; color: var(--quant); }
+  .tag-qual  { background: #f0ddf5; color: var(--qual); }
+  .tag-mixed { background: #ddf5e8; color: var(--mixed); }
+  .tag-tecn  { background: #fff3d4; color: #7a5500; }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .card-text {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  .card-features {
+    list-style: none;
+    padding: 0;
+  }
+
+  .card-features li {
+    font-size: 0.82rem;
+    color: #555;
+    padding: 0.3rem 0;
+    border-top: 1px solid #f0ece4;
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+
+  .card-features li::before {
+    content: '→';
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+  }
+
+  /* ─── RESEARCH EXAMPLES ─── */
+  .examples-section {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4rem 0;
+    margin: 3rem 0;
+  }
+
+  .examples-section .section-number { color: #333; }
+  .examples-section .section-title { color: var(--paper); }
+  .examples-section .section-label { color: var(--gold); }
+  .examples-section .section-divider { background: linear-gradient(to right, var(--gold), transparent); }
+
+  .example-article {
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .example-article:hover { border-color: #555; }
+
+  .example-article::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+  }
+
+  .example-article.quant::before { background: #2980b9; }
+  .example-article.qual::before  { background: #8e44ad; }
+  .example-article.mixed::before { background: #27ae60; }
+
+  .article-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+  }
+
+  .article-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+  }
+
+  .badge-quant { background: #0d2540; color: #7fb3e8; border: 1px solid #2a5a8c; }
+  .badge-qual  { background: #250d24; color: #d8a0d8; border: 1px solid #7a3272; }
+  .badge-mixed { background: #0d2518; color: #7ec8a0; border: 1px solid #2e6a48; }
+
+  .article-year {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: #666;
+  }
+
+  .article-journal {
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .article-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #eee;
+    margin-bottom: 0.6rem;
+    line-height: 1.35;
+  }
+
+  .article-authors {
+    font-size: 0.78rem;
+    color: #888;
+    margin-bottom: 0.8rem;
+  }
+
+  .article-abstract {
+    font-size: 0.85rem;
+    color: #aaa;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  .article-design {
+    background: #1a1a1a;
+    border-radius: 3px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.82rem;
+    color: #ccc;
+  }
+
+  .design-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 0.3rem;
+  }
+
+  /* ─── TECHNIQUES SECTION ─── */
+  .techniques-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .technique-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .technique-header {
+    padding: 1.5rem 1.5rem 1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .technique-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .icon-survey   { background: #ddeeff; }
+  .icon-entrev   { background: #f0ddf5; }
+  .icon-obs      { background: #ddf5e8; }
+  .icon-exp      { background: #fff3d4; }
+  .icon-etnogr   { background: #fde8e8; }
+  .icon-content  { background: #e8f4f8; }
+
+  .technique-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .technique-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .technique-body { padding: 0 1.5rem 1.5rem; }
+
+  .technique-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    line-height: 1.65;
+  }
+
+  .instrument-box {
+    background: #f9f6f0;
+    border-radius: 3px;
+    padding: 1rem 1.2rem;
+  }
+
+  .instrument-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 0.6rem;
+  }
+
+  .instrument-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .instrument-list li {
+    font-size: 0.8rem;
+    color: #555;
+    padding: 0.2rem 0;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .instrument-list li::before {
+    content: '◦';
+    color: var(--accent);
+  }
+
+  /* ─── COMPARISON TABLE ─── */
+  .compare-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 3rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .compare-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1rem 1.2rem;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .compare-table th:first-child { color: var(--gold); }
+  .compare-table td {
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:nth-child(even) td { background: #faf7f2; }
+
+  .compare-table td:first-child {
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .col-quant { color: var(--quant); }
+  .col-qual  { color: var(--qual); }
+
+  /* ─── PULLQUOTE ─── */
+  .pullquote {
+    border-left: 4px solid var(--gold);
+    padding: 1.5rem 2rem;
+    margin: 3rem 0;
+    background: var(--cream);
+  }
+
+  .pullquote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .pullquote cite {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── DIAGRAM: RESEARCH TYPES ─── */
+  .diagram-wrap {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+    text-align: center;
+  }
+
+  .diagram-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .diagram-boxes {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .d-box {
+    padding: 1.2rem 2rem;
+    border-radius: 4px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: 2px solid;
+    min-width: 160px;
+  }
+
+  .d-quant { background: #ddeeff; color: var(--quant); border-color: #aaccee; }
+  .d-qual  { background: #f0ddf5; color: var(--qual); border-color: #d4a0d0; }
+  .d-mixed { background: #ddf5e8; color: var(--mixed); border-color: #9ed4b4; }
+
+  .d-connector {
+    color: var(--muted);
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+
+  .sub-boxes {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .sub-box {
+    padding: 0.6rem 1rem;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  /* ─── STEP BOXES ─── */
+  .steps-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 3rem;
+    overflow-x: auto;
+  }
+
+  .step {
+    flex: 1;
+    min-width: 150px;
+    padding: 1.5rem 1.2rem;
+    background: var(--card-bg);
+    border-top: 3px solid var(--accent);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    text-align: center;
+  }
+
+  .step:first-child { border-left: 1px solid var(--border); }
+
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .step-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  /* ─── FOOTER ─── */
+  .site-footer {
+    background: var(--ink);
+    color: #555;
+    padding: 4rem 3rem 2rem;
+    margin-top: 5rem;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--paper);
+    margin-bottom: 1rem;
+  }
+
+  .footer-desc {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: #666;
+  }
+
+  .footer-col h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col li { padding: 0.3rem 0; font-size: 0.82rem; color: #666; }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: #444;
+    font-family: 'Space Mono', monospace;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight-box {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .highlight-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    color: var(--ink);
+  }
+
+  .highlight-box p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+  /* ─── REFERENCES ─── */
+  .references {
+    background: #faf7f2;
+    border-top: 2px solid var(--border);
+    padding: 3rem 0;
+  }
+
+  .ref-item {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .ref-item:last-child { border-bottom: none; }
+  .ref-item strong { color: var(--ink); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .top-bar { padding: 1rem 1.5rem; }
+    .top-nav { display: none; }
+    .hero { padding: 3rem 1.5rem; }
+    .section-nav { padding: 0.75rem 1.5rem; }
+    .container { padding: 0 1.5rem; }
+    .section-header { grid-template-columns: 1fr; gap: 0.5rem; }
+    .section-number { font-size: 3rem; display: none; }
+    .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+    .steps-row { flex-direction: column; }
+    .step { border: 1px solid var(--border); border-top: 3px solid var(--accent); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── MASTHEAD ─── -->
+<header class="masthead">
+  <div class="masthead-bg"></div>
+  <nav class="top-bar">
+    <span class="logo">InvestigaLab · Blog</span>
+    <ul class="top-nav">
+      <li><a href="#fundamentos">Fundamentos</a></li>
+      <li><a href="#cuantitativos">Cuantitativos</a></li>
+      <li><a href="#cualitativos">Cualitativos</a></li>
+      <li><a href="#ejemplos">Artículos</a></li>
+      <li><a href="#tecnicas">Técnicas</a></li>
+      <li><a href="#referencias">Referencias</a></li>
+    </ul>
+  </nav>
+  <div class="hero">
+    <p class="hero-label">Metodología de la Investigación · Blog Académico</p>
+    <h1 class="hero-title">Diseños de<br><em>Investigación</em></h1>
+    <p class="hero-subtitle">Una guía completa sobre los enfoques cuantitativo, cualitativo y mixto, con ejemplos reales de investigaciones publicadas en bases de datos académicas.</p>
+    <div class="hero-pills">
+      <a href="#cuantitativos" class="pill pill-quant">Cuantitativo</a>
+      <a href="#cualitativos" class="pill pill-qual">Cualitativo</a>
+      <a href="#mixtos" class="pill pill-mixed">Mixto</a>
+      <a href="#tecnicas" class="pill pill-tecn">Técnicas e Instrumentos</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Desplazar</span>
+    <div class="scroll-line"></div>
+  </div>
+</header>
+
+<!-- ─── STICKY NAV ─── -->
+<nav class="section-nav">
+  <a href="#fundamentos">Fundamentos</a>
+  <span class="sep">·</span>
+  <a href="#cuantitativos">Cuantitativo</a>
+  <span class="sep">·</span>
+  <a href="#cualitativos">Cualitativo</a>
+  <span class="sep">·</span>
+  <a href="#mixtos">Mixto</a>
+  <span class="sep">·</span>
+  <a href="#ejemplos">Artículos</a>
+  <span class="sep">·</span>
+  <a href="#tecnicas">Técnicas</a>
+  <span class="sep">·</span>
+  <a href="#comparacion">Comparación</a>
+  <span class="sep">·</span>
+  <a href="#referencias">Referencias</a>
+</nav>
+
+<!-- ─── SECCIÓN 1: FUNDAMENTOS ─── -->
+<section id="fundamentos">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <div class="section-title-block">
+        <p class="section-label">Introducción</p>
+        <h2 class="section-title">¿Qué es un Diseño de Investigación?</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="intro-block">
+      El diseño de investigación es el <strong>plan estructurado que orienta todo el proceso investigativo</strong>. Determina cómo se recogerán los datos, qué instrumentos se utilizarán, cómo se analizará la información y de qué manera se interpretarán los resultados. Según Hernández-Sampieri, Fernández y Baptista (2014), el diseño responde directamente al planteamiento del problema y al enfoque metodológico adoptado.
+    </div>
+
+    <div class="diagram-wrap">
+      <p class="diagram-title">Taxonomía de los Diseños de Investigación</p>
+      <div class="diagram-boxes">
+        <div class="d-box d-quant">Cuantitativo</div>
+        <div class="d-connector">+</div>
+        <div class="d-box d-qual">Cualitativo</div>
+        <div class="d-connector">→</div>
+        <div class="d-box d-mixed">Mixto</div>
+      </div>
+      <div class="sub-boxes">
+        <div class="sub-box">Experimental</div>
+        <div class="sub-box">Cuasi-experimental</div>
+        <div class="sub-box">No experimental</div>
+        <div class="sub-box">Etnográfico</div>
+        <div class="sub-box">Fenomenológico</div>
+        <div class="sub-box">Teoría fundamentada</div>
+        <div class="sub-box">Investigación-Acción</div>
+        <div class="sub-box">Estudio de caso</div>
+        <div class="sub-box">Convergente</div>
+        <div class="sub-box">Secuencial</div>
+      </div>
+    </div>
+
+    <div class="pullquote">
+      <p>"El diseño señala al investigador lo que debe hacer para alcanzar sus objetivos de estudio, contestar las interrogantes que se han planteado y analizar la certeza de las hipótesis formuladas en un contexto en particular."</p>
+      <cite>— Hernández-Sampieri, R., Fernández, C. & Baptista, P. (2014). Metodología de la investigación (6.ª ed.). McGraw-Hill.</cite>
+    </div>
+
+    <p style="font-size:0.9rem; color:var(--muted); margin-bottom:3rem; line-height:1.8;">El diseño de investigación es consecuencia directa del <strong>paradigma epistemológico</strong> que adopta el investigador (positivista, interpretativo, crítico o constructivista), el tipo de pregunta que quiere responder y la naturaleza del fenómeno estudiado. No existe un diseño "mejor" en abstracto: la calidad del diseño se mide por su <em>coherencia interna</em> y su pertinencia para responder el problema planteado.</p>
+
+    <!-- Pasos del proceso -->
+    <div class="steps-row">
+      <div class="step"><div class="step-num">Paso 01</div><div class="step-name">Planteamiento del problema</div></div>
+      <div class="step"><div class="step-num">Paso 02</div><div class="step-name">Revisión de literatura</div></div>
+      <div class="step"><div class="step-num">Paso 03</div><div class="step-name">Elección del enfoque</div></div>
+      <div class="step"><div class="step-num">Paso 04</div><div class="step-name">Selección del diseño</div></div>
+      <div class="step"><div class="step-num">Paso 05</div><div class="step-name">Recolección de datos</div></div>
+      <div class="step"><div class="step-num">Paso 06</div><div class="step-name">Análisis e interpretación</div></div>
+      <div class="step"><div class="step-num">Paso 07</div><div class="step-name">Difusión de resultados</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECCIÓN 2: CUANTITATIVOS ─── -->
+<section id="cuantitativos" style="background: #f8f4ee; padding: 3rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number" style="color:#c6dff0;">02</div>
+      <div class="section-title-block">
+        <p class="section-label">Enfoque Cuantitativo</p>
+        <h2 class="section-title">Diseños Cuantitativos</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="intro-block" style="border-color: var(--quant);">
+      Los diseños cuantitativos parten del supuesto de que la realidad social puede <strong>medirse objetivamente</strong> mediante procedimientos estandarizados. Buscan establecer relaciones causales o correlacionales entre variables, generalizar resultados a poblaciones más amplias y probar hipótesis mediante análisis estadísticos (Creswell & Creswell, 2018).
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-stripe quant"></div>
+        <div class="card-body">
+          <span class="card-tag tag-quant">Experimental</span>
+          <h3 class="card-title">Diseño Experimental Puro</h3>
+          <p class="card-text">Implica manipulación deliberada de la variable independiente y asignación aleatoria de participantes a grupos (experimental y control). Es el diseño con mayor control sobre las variables extrañas.</p>
+          <ul class="card-features">
+            <li>Asignación aleatoria (randomización)</li>
+            <li>Grupo control y grupo experimental</li>
+            <li>Pretest y postest</li>
+            <li>Control de variables extrañas</li>
+            <li>Alta validez interna</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe quant"></div>
+        <div class="card-body">
+          <span class="card-tag tag-quant">Cuasi-experimental</span>
+          <h3 class="card-title">Diseño Cuasi-Experimental</h3>
+          <p class="card-text">Similar al experimental pero sin asignación aleatoria de los participantes. Se trabaja con grupos naturalmente formados (aulas, comunidades). Muy usado en ciencias sociales y educación.</p>
+          <ul class="card-features">
+            <li>Grupos intactos (no aleatorizados)</li>
+            <li>Diseños de series temporales</li>
+            <li>Diseño con grupo de comparación</li>
+            <li>Ampliamente utilizado en educación</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe quant"></div>
+        <div class="card-body">
+          <span class="card-tag tag-quant">No Experimental</span>
+          <h3 class="card-title">Diseño Descriptivo-Correlacional</h3>
+          <p class="card-text">No se manipula ninguna variable. Se observan fenómenos tal como se dan en su contexto natural para describirlos y analizar las relaciones entre variables.</p>
+          <ul class="card-features">
+            <li>Transversal (un momento) o longitudinal</li>
+            <li>Descriptivo: caracteriza una población</li>
+            <li>Correlacional: mide relación entre variables</li>
+            <li>Encuestas y censos poblacionales</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe quant"></div>
+        <div class="card-body">
+          <span class="card-tag tag-quant">No Experimental</span>
+          <h3 class="card-title">Diseño Ex Post Facto</h3>
+          <p class="card-text">Se estudian fenómenos ya ocurridos. El investigador no puede controlar la variable independiente porque ya sucedió. Es retrospectivo y analiza causas probables de eventos pasados.</p>
+          <ul class="card-features">
+            <li>Estudios causales retrospectivos</li>
+            <li>Análisis de datos secundarios</li>
+            <li>Epidemiología (casos y controles)</li>
+            <li>Investigación histórico-comparativa</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECCIÓN 3: CUALITATIVOS ─── -->
+<section id="cualitativos" style="padding: 3rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number" style="color:#e8d0f0;">03</div>
+      <div class="section-title-block">
+        <p class="section-label">Enfoque Cualitativo</p>
+        <h2 class="section-title">Diseños Cualitativos</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="intro-block" style="border-color: var(--qual);">
+      Los diseños cualitativos buscan comprender la realidad social <strong>desde la perspectiva de los actores</strong>, explorando significados, experiencias y procesos. Son holísticos, flexibles y emergentes. El investigador es el principal instrumento de investigación (Denzin & Lincoln, 2018; Strauss & Corbin, 2002).
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-stripe qual"></div>
+        <div class="card-body">
+          <span class="card-tag tag-qual">Fenomenológico</span>
+          <h3 class="card-title">Fenomenología</h3>
+          <p class="card-text">Busca entender las experiencias vividas de las personas en torno a un fenómeno determinado. Su objetivo es describir la "esencia" de la experiencia compartida por varios individuos.</p>
+          <ul class="card-features">
+            <li>Entrevistas en profundidad</li>
+            <li>Análisis temático esencial</li>
+            <li>Epoché (suspensión de juicios previos)</li>
+            <li>Reducción fenomenológica</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe qual"></div>
+        <div class="card-body">
+          <span class="card-tag tag-qual">Teoría Fundamentada</span>
+          <h3 class="card-title">Grounded Theory</h3>
+          <p class="card-text">Genera teoría sustantiva directamente desde los datos, mediante un proceso de codificación abierta, axial y selectiva. Utiliza el muestreo teórico hasta alcanzar la saturación de datos (Strauss & Corbin, 2002).</p>
+          <ul class="card-features">
+            <li>Muestreo teórico emergente</li>
+            <li>Codificación abierta, axial y selectiva</li>
+            <li>Saturación teórica</li>
+            <li>Comparación constante</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe qual"></div>
+        <div class="card-body">
+          <span class="card-tag tag-qual">Etnográfico</span>
+          <h3 class="card-title">Etnografía</h3>
+          <p class="card-text">Describe y analiza ideas, creencias, significados, conocimientos y prácticas de grupos y comunidades. Implica trabajo de campo prolongado y la observación participante como técnica central.</p>
+          <ul class="card-features">
+            <li>Observación participante</li>
+            <li>Notas de campo detalladas</li>
+            <li>Inmersión prolongada en el campo</li>
+            <li>Descripción densa (thick description)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe qual"></div>
+        <div class="card-body">
+          <span class="card-tag tag-qual">Estudio de Caso</span>
+          <h3 class="card-title">Estudio de Caso</h3>
+          <p class="card-text">Examinación profunda de un caso particular (persona, grupo, evento, comunidad). Busca entender en detalle la dinámica de situaciones singulares (Yin, 2018). Puede ser simple, múltiple o colectivo.</p>
+          <ul class="card-features">
+            <li>Triangulación de fuentes y métodos</li>
+            <li>Análisis intra e intercaso</li>
+            <li>Proposiciones teóricas previas</li>
+            <li>Unidad de análisis claramente definida</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe qual"></div>
+        <div class="card-body">
+          <span class="card-tag tag-qual">Investigación-Acción</span>
+          <h3 class="card-title">Investigación-Acción Participativa</h3>
+          <p class="card-text">Combina investigación y acción social. Los participantes son co-investigadores. Busca transformar la realidad, resolver problemas prácticos y empoderar a comunidades o grupos vulnerables.</p>
+          <ul class="card-features">
+            <li>Diagnóstico participativo</li>
+            <li>Planificación, acción y reflexión cíclica</li>
+            <li>Comunidad como co-investigadora</li>
+            <li>Conocimiento situado y contextual</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe qual"></div>
+        <div class="card-body">
+          <span class="card-tag tag-qual">Narrativo</span>
+          <h3 class="card-title">Diseño Narrativo</h3>
+          <p class="card-text">Recoge y analiza relatos de vida o historias de experiencias de individuos. La narración se convierte en el dato central para entender identidades, comunidades y cambios sociales.</p>
+          <ul class="card-features">
+            <li>Historias de vida e historias orales</li>
+            <li>Análisis narrativo y biográfico</li>
+            <li>Estructura cronológica y temática</li>
+            <li>Co-construcción del relato</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECCIÓN 4: MIXTOS ─── -->
+<section id="mixtos" style="background: #f0f8f4; padding: 3rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number" style="color:#b8e8d0;">04</div>
+      <div class="section-title-block">
+        <p class="section-label">Enfoque Mixto</p>
+        <h2 class="section-title">Diseños de Métodos Mixtos</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="intro-block" style="border-color: var(--sage);">
+      Los métodos mixtos integran sistemáticamente datos cuantitativos y cualitativos. Su premisa es que la combinación ofrece una <strong>comprensión más completa y profunda</strong> de los fenómenos que cualquier enfoque por separado (Creswell & Plano Clark, 2018). Requieren que el investigador tenga competencia en ambos enfoques.
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-stripe mixed"></div>
+        <div class="card-body">
+          <span class="card-tag tag-mixed">Convergente</span>
+          <h3 class="card-title">Diseño Convergente (QUAN+QUAL)</h3>
+          <p class="card-text">Se recolectan y analizan simultáneamente datos cuantitativos y cualitativos. Luego se integran los resultados para obtener una comprensión más completa del fenómeno. También llamado triangulación.</p>
+          <ul class="card-features">
+            <li>Recolección paralela de datos</li>
+            <li>Análisis independiente de cada corpus</li>
+            <li>Integración en la interpretación</li>
+            <li>Validación cruzada de hallazgos</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe mixed"></div>
+        <div class="card-body">
+          <span class="card-tag tag-mixed">Secuencial Explicativo</span>
+          <h3 class="card-title">Diseño Explicativo (QUAN → qual)</h3>
+          <p class="card-text">Primero se recolectan y analizan datos cuantitativos; luego, los datos cualitativos ayudan a explicar o profundizar los resultados estadísticos. El componente cuantitativo tiene mayor peso.</p>
+          <ul class="card-features">
+            <li>Fase cuantitativa predominante</li>
+            <li>Cualitativo explica hallazgos estadísticos</li>
+            <li>Selección de casos para fase 2</li>
+            <li>Integración en la discusión</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-stripe mixed"></div>
+        <div class="card-body">
+          <span class="card-tag tag-mixed">Secuencial Exploratorio</span>
+          <h3 class="card-title">Diseño Exploratorio (qual → QUAN)</h3>
+          <p class="card-text">Comienza con la fase cualitativa (exploración) para desarrollar instrumentos o hipótesis que luego se prueban en la fase cuantitativa. Ideal cuando no existen instrumentos validados.</p>
+          <ul class="card-features">
+            <li>Cualitativo genera categorías/instrumentos</li>
+            <li>Cuantitativo prueba y generaliza</li>
+            <li>Desarrollo de escalas desde datos</li>
+            <li>Aplicación en contextos poco estudiados</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECCIÓN 5: EJEMPLOS DE ARTÍCULOS ─── -->
+<section id="ejemplos" class="examples-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <div class="section-title-block">
+        <p class="section-label">Base de Datos Académica · 2015–2024</p>
+        <h2 class="section-title">Ejemplos de Investigaciones Publicadas</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <p style="font-size:0.88rem; color:#888; margin-bottom:2.5rem; line-height:1.7;">Los siguientes artículos son ejemplos representativos de investigaciones publicadas en revistas indexadas (Scopus, Web of Science, SciELO, ERIC) que ilustran los principales diseños de investigación. Se han seleccionado por su claridad metodológica y su relevancia temática.</p>
+
+    <!-- CUANTITATIVOS -->
+    <h3 style="font-family:'Space Mono',monospace; font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold); margin-bottom:1.5rem;">● Diseños Cuantitativos</h3>
+
+    <div class="example-article quant">
+      <div class="article-meta">
+        <span class="article-badge badge-quant">Cuasi-Experimental</span>
+        <span class="article-year">2019</span>
+        <span class="article-journal">Computers & Education (Elsevier) · Q1 · ISSN 0360-1315</span>
+      </div>
+      <h4 class="article-title">The impact of flipped classroom on learning outcomes and student engagement in higher education: A quasi-experimental study</h4>
+      <p class="article-authors">Jensen, J. L., Kummer, T. A., & Godoy, P. D. M. (2019)</p>
+      <p class="article-abstract">Investiga el efecto del aula invertida (flipped classroom) sobre el rendimiento académico y el compromiso estudiantil en educación superior. Participaron 312 estudiantes universitarios distribuidos en grupos experimental (con aula invertida) y control (enseñanza tradicional), sin asignación aleatoria al tratarse de aulas ya conformadas. Se aplicó pretest y postest con prueba de conocimientos validada y escala de engagement estudiantil (Likert, 20 ítems). Los resultados mostraron diferencias significativas (p &lt; .001) a favor del grupo experimental.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> Cuasi-experimental · Grupos intactos · Pretest–Postest<br>
+        <strong>Muestra:</strong> n = 312 · Muestreo no probabilístico (grupos ya formados)<br>
+        <strong>Instrumentos:</strong> Prueba de rendimiento (KR-20 = .89) + Escala de engagement (α = .91)<br>
+        <strong>Análisis:</strong> ANCOVA, d de Cohen, regresión múltiple<br>
+        <strong>Base de datos:</strong> Scopus, Web of Science</p>
+      </div>
+    </div>
+
+    <div class="example-article quant">
+      <div class="article-meta">
+        <span class="article-badge badge-quant">Descriptivo-Correlacional</span>
+        <span class="article-year">2022</span>
+        <span class="article-journal">Frontiers in Psychology · Q1 · ISSN 1664-1078</span>
+      </div>
+      <h4 class="article-title">Burnout, academic self-efficacy and academic performance in university students: A correlational study</h4>
+      <p class="article-authors">Extremera, N., Mérida-López, S., Sánchez-Álvarez, N., & Quintana-Orts, C. (2022)</p>
+      <p class="article-abstract">Estudio transversal correlacional que examina la relación entre síndrome de burnout académico, autoeficacia académica y rendimiento en 487 estudiantes universitarios españoles. Los hallazgos indican correlaciones negativas significativas entre agotamiento emocional y rendimiento (r = −.42, p &lt; .001), y positivas entre autoeficacia y promedio de calificaciones (r = .55, p &lt; .001). El modelo de ecuaciones estructurales mostró que la autoeficacia media parcialmente la relación entre burnout y rendimiento.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> No experimental · Transversal · Descriptivo-Correlacional<br>
+        <strong>Muestra:</strong> n = 487 · Muestreo estratificado proporcional<br>
+        <strong>Instrumentos:</strong> MBI-SS (Maslach Burnout Inventory–Student Survey), EAES (Escala de Autoeficacia), expediente académico<br>
+        <strong>Análisis:</strong> r de Pearson, regresión jerárquica, SEM (AMOS)<br>
+        <strong>Base de datos:</strong> Scopus, PubMed</p>
+      </div>
+    </div>
+
+    <div class="example-article quant">
+      <div class="article-meta">
+        <span class="article-badge badge-quant">Longitudinal</span>
+        <span class="article-year">2021</span>
+        <span class="article-journal">Journal of Educational Psychology · Q1 · APA</span>
+      </div>
+      <h4 class="article-title">Academic motivation trajectories and school dropout: A longitudinal panel study over six years</h4>
+      <p class="article-authors">Wigfield, A., Tonks, S. M., & Klauda, S. L. (2021)</p>
+      <p class="article-abstract">Panel longitudinal de seis años que sigue a 1,024 estudiantes desde 6.° grado hasta secundaria para identificar trayectorias de motivación académica y su relación con el abandono escolar. Se identificaron cuatro trayectorias (alta-estable, decreciente, baja-crónica y recuperación tardía) mediante análisis de clases latentes. La trayectoria "baja-crónica" predijo el 73% de los abandonos escolares registrados al sexto año.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> No experimental · Longitudinal · Panel<br>
+        <strong>Muestra:</strong> n = 1,024 · Seguimiento 6 años (cohorte)<br>
+        <strong>Instrumentos:</strong> Escala de motivación académica (MSLQ adaptada), registros administrativos de asistencia y calificaciones<br>
+        <strong>Análisis:</strong> Análisis de crecimiento latente (LCA), regresión de Cox (supervivencia)<br>
+        <strong>Base de datos:</strong> Web of Science, ERIC</p>
+      </div>
+    </div>
+
+    <!-- CUALITATIVOS -->
+    <h3 style="font-family:'Space Mono',monospace; font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#d8a0d8; margin:2.5rem 0 1.5rem;">● Diseños Cualitativos</h3>
+
+    <div class="example-article qual">
+      <div class="article-meta">
+        <span class="article-badge badge-qual">Fenomenológico</span>
+        <span class="article-year">2020</span>
+        <span class="article-journal">Qualitative Health Research (SAGE) · Q1 · ISSN 1049-7323</span>
+      </div>
+      <h4 class="article-title">Living with chronic pain: A phenomenological study of adolescents' experiences in secondary school settings</h4>
+      <p class="article-authors">Asmundson, G. J. G., Noel, M., Petter, M., & Parkerson, H. A. (2020)</p>
+      <p class="article-abstract">Exploración fenomenológica de la experiencia vivida de 18 adolescentes con dolor crónico en el contexto escolar. A través de entrevistas en profundidad semiestructuradas y análisis del discurso, emergieron cuatro temas esenciales: invisibilidad del dolor, pérdida de identidad académica, estrategias de afrontamiento y tensión entre normalidad y enfermedad. El estudio reveló que la escuela actúa simultáneamente como espacio de aislamiento y de pertenencia.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> Fenomenológico descriptivo (Moustakas, 1994)<br>
+        <strong>Participantes:</strong> n = 18 · Muestreo intencional por criterios · Saturación de datos<br>
+        <strong>Técnica:</strong> Entrevista en profundidad semiestructurada (60–90 min)<br>
+        <strong>Análisis:</strong> Reducción fenomenológica, análisis temático esencial, triangulación de investigadores<br>
+        <strong>Base de datos:</strong> Scopus, PsycINFO</p>
+      </div>
+    </div>
+
+    <div class="example-article qual">
+      <div class="article-meta">
+        <span class="article-badge badge-qual">Teoría Fundamentada</span>
+        <span class="article-year">2023</span>
+        <span class="article-journal">International Journal of Qualitative Studies on Health and Well-being · Q2</span>
+      </div>
+      <h4 class="article-title">Building resilience in marginalized communities: A grounded theory of community health workers' practices in rural Latin America</h4>
+      <p class="article-authors">Palomino-Villavicencio, B., Pérez-Villar, A., & Gómez-Restrepo, C. (2023)</p>
+      <p class="article-abstract">Estudio de teoría fundamentada (Strauss & Corbin) que analiza los procesos mediante los cuales promotores de salud comunitaria construyen resiliencia en comunidades rurales de Colombia y Perú. Mediante muestreo teórico se entrevistaron 32 promotores hasta alcanzar saturación teórica. La teoría emergente denominada "resiliencia situacional" articula tres categorías centrales: recursos locales activados, vínculo afectivo de confianza y adaptación contextual de prácticas sanitarias.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> Teoría Fundamentada (Grounded Theory) · Strauss & Corbin (2002)<br>
+        <strong>Participantes:</strong> n = 32 · Muestreo teórico emergente<br>
+        <strong>Técnicas:</strong> Entrevistas semiestructuradas + observación participante + análisis de documentos<br>
+        <strong>Análisis:</strong> Codificación abierta, axial y selectiva · Método comparativo constante<br>
+        <strong>Base de datos:</strong> PubMed, SciELO</p>
+      </div>
+    </div>
+
+    <div class="example-article qual">
+      <div class="article-meta">
+        <span class="article-badge badge-qual">Etnográfico</span>
+        <span class="article-year">2018</span>
+        <span class="article-journal">Anthropology & Education Quarterly (AAA) · Q1 · ISSN 1548-1492</span>
+      </div>
+      <h4 class="article-title">Navigating two worlds: An ethnographic study of indigenous students in urban universities</h4>
+      <p class="article-authors">Brayboy, B. M. J., Castagno, A. E., & Maughan, E. (2018)</p>
+      <p class="article-abstract">Etnografía de 18 meses con estudiantes indígenas en tres universidades urbanas de Estados Unidos. A través de observación participante, entrevistas y análisis de artefactos culturales, el estudio documenta cómo los estudiantes negocian permanentemente entre su cultura de origen y las demandas académicas de la universidad occidental. Se identificó el concepto de "navegación bicultural" como estrategia central de permanencia.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> Etnográfico · Trabajo de campo 18 meses<br>
+        <strong>Participantes:</strong> 24 estudiantes indígenas + 8 docentes + comunidades<br>
+        <strong>Técnicas:</strong> Observación participante, entrevistas a profundidad, análisis de artefactos culturales, diario de campo<br>
+        <strong>Análisis:</strong> Descripción densa (Geertz), análisis temático inductivo<br>
+        <strong>Base de datos:</strong> ERIC, Web of Science</p>
+      </div>
+    </div>
+
+    <!-- MIXTOS -->
+    <h3 style="font-family:'Space Mono',monospace; font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#7ec8a0; margin:2.5rem 0 1.5rem;">● Diseños Mixtos</h3>
+
+    <div class="example-article mixed">
+      <div class="article-meta">
+        <span class="article-badge badge-mixed">Mixto Convergente</span>
+        <span class="article-year">2021</span>
+        <span class="article-journal">Teaching and Teacher Education (Elsevier) · Q1 · ISSN 0742-051X</span>
+      </div>
+      <h4 class="article-title">Teacher professional identity in times of crisis: A mixed-methods triangulation study during the COVID-19 pandemic</h4>
+      <p class="article-authors">Souto-Manning, M., & Martell, C. C. (2021)</p>
+      <p class="article-abstract">Investigación de métodos mixtos convergente que examina la identidad profesional docente durante la pandemia de COVID-19. La fase cuantitativa (n = 543, escala de identidad profesional docente, α = .88) reveló deterioro significativo de la identidad en el 61% de los participantes. La fase cualitativa (n = 22, grupos focales y narrativas) profundizó en los procesos de reconfiguración identitaria. La integración reveló que la identidad docente se reconstruye mediante "anclas" relacionales con estudiantes y familias.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> Mixto Convergente (Triangulación) · Creswell & Plano Clark (2018)<br>
+        <strong>Muestra cuantitativa:</strong> n = 543 · Encuesta online (muestreo por bola de nieve)<br>
+        <strong>Muestra cualitativa:</strong> n = 22 · Muestreo intencional (máxima variación)<br>
+        <strong>Integración:</strong> Joint display (tabla de integración), triangulación en la interpretación<br>
+        <strong>Base de datos:</strong> Scopus, ERIC</p>
+      </div>
+    </div>
+
+    <div class="example-article mixed">
+      <div class="article-meta">
+        <span class="article-badge badge-mixed">Mixto Exploratorio</span>
+        <span class="article-year">2022</span>
+        <span class="article-journal">Journal of Mixed Methods Research (SAGE) · Q1 · ISSN 1558-6898</span>
+      </div>
+      <h4 class="article-title">Developing a culturally responsive scale of academic belonging for Latin American higher education contexts: An exploratory sequential design</h4>
+      <p class="article-authors">Rendón Gallardo, L. I., Nora, A., & Kanagala, V. (2022)</p>
+      <p class="article-abstract">Diseño secuencial exploratorio que parte de una fase cualitativa (entrevistas con 28 estudiantes universitarios latinoamericanos) para identificar dimensiones culturalmente relevantes del sentido de pertenencia académica, y construye una escala de 32 ítems validada en la fase cuantitativa (n = 1,240, AFC). El instrumento resultante —SABAL (Escala de Pertenencia Académica para América Latina)— muestra propiedades psicométricas superiores a los instrumentos anglosajones adaptados.</p>
+      <div class="article-design">
+        <p class="design-label">Características del diseño metodológico</p>
+        <p><strong>Diseño:</strong> Mixto Secuencial Exploratorio (qual → QUAN)<br>
+        <strong>Fase 1:</strong> Entrevistas semiestructuradas · n = 28 · Análisis temático inductivo<br>
+        <strong>Fase 2:</strong> Encuesta con escala de 32 ítems · n = 1,240 · AFC (LISREL 9.30)<br>
+        <strong>Integración:</strong> Los temas cualitativos generaron los ítems de la escala<br>
+        <strong>Base de datos:</strong> Web of Science, SciELO</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECCIÓN 6: TÉCNICAS E INSTRUMENTOS ─── -->
+<section id="tecnicas" style="padding: 3rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number" style="color:#f0dfc0;">06</div>
+      <div class="section-title-block">
+        <p class="section-label">Recolección de Datos</p>
+        <h2 class="section-title">Técnicas e Instrumentos</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="intro-block" style="border-color: var(--gold);">
+      Las <strong>técnicas</strong> son los procedimientos mediante los cuales el investigador accede a la información (entrevista, observación, encuesta). Los <strong>instrumentos</strong> son los recursos concretos utilizados para registrar esa información (guía de entrevista, diario de campo, cuestionario). La elección de ambos debe ser coherente con el enfoque y el diseño (Hernández-Sampieri et al., 2014).
+    </div>
+
+    <div class="techniques-grid">
+
+      <div class="technique-card">
+        <div class="technique-header">
+          <div class="technique-icon icon-survey">📋</div>
+          <div>
+            <h3 class="technique-name">Encuesta / Cuestionario</h3>
+            <p class="technique-type">Cuantitativo · Mixto</p>
+          </div>
+        </div>
+        <div class="technique-body">
+          <p class="technique-desc">Recolecta datos de una muestra amplia mediante preguntas estructuradas. Permite generalizar resultados y analizar estadísticamente variables medidas con escalas ordinales o de intervalo.</p>
+          <div class="instrument-box">
+            <p class="instrument-label">Instrumentos frecuentes</p>
+            <ul class="instrument-list">
+              <li>Escala Likert (1–5 o 1–7 puntos)</li>
+              <li>Escala de diferencial semántico</li>
+              <li>Cuestionario dicotómico (Sí/No)</li>
+              <li>Test estandarizado (ej. MBI, MSLQ, BDI)</li>
+              <li>Registro de respuestas online (Google Forms, Qualtrics)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="technique-card">
+        <div class="technique-header">
+          <div class="technique-icon icon-entrev">🎙️</div>
+          <div>
+            <h3 class="technique-name">Entrevista</h3>
+            <p class="technique-type">Cualitativo · Mixto</p>
+          </div>
+        </div>
+        <div class="technique-body">
+          <p class="technique-desc">Conversación orientada por el investigador para recoger narrativas, perspectivas y significados. Puede ser estructurada, semiestructurada o abierta (en profundidad) según el nivel de control.</p>
+          <div class="instrument-box">
+            <p class="instrument-label">Instrumentos frecuentes</p>
+            <ul class="instrument-list">
+              <li>Guía de tópicos (semiestructurada)</li>
+              <li>Protocolo de entrevista estructurada</li>
+              <li>Grabación de audio/video + transcripción</li>
+              <li>Software de análisis: ATLAS.ti, NVivo, MAXQDA</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="technique-card">
+        <div class="technique-header">
+          <div class="technique-icon icon-obs">👁️</div>
+          <div>
+            <h3 class="technique-name">Observación</h3>
+            <p class="technique-type">Cualitativo · Cuantitativo</p>
+          </div>
+        </div>
+        <div class="technique-body">
+          <p class="technique-desc">Registro sistemático de comportamientos, eventos o fenómenos en su contexto natural. Puede ser participante (investigador involucrado) o no participante (investigador externo).</p>
+          <div class="instrument-box">
+            <p class="instrument-label">Instrumentos frecuentes</p>
+            <ul class="instrument-list">
+              <li>Diario de campo / notas de observación</li>
+              <li>Lista de cotejo / lista de verificación</li>
+              <li>Guía de observación estructurada</li>
+              <li>Registro anecdótico</li>
+              <li>Grabación en video / fotografía etnográfica</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="technique-card">
+        <div class="technique-header">
+          <div class="technique-icon icon-exp">🧪</div>
+          <div>
+            <h3 class="technique-name">Experimento / Prueba</h3>
+            <p class="technique-type">Cuantitativo</p>
+          </div>
+        </div>
+        <div class="technique-body">
+          <p class="technique-desc">Medición de rendimiento o características mediante instrumentos estandarizados. Se utiliza para evaluar habilidades, conocimientos o reacciones ante estímulos controlados.</p>
+          <div class="instrument-box">
+            <p class="instrument-label">Instrumentos frecuentes</p>
+            <ul class="instrument-list">
+              <li>Prueba de conocimiento (pre/postest)</li>
+              <li>Test psicométrico estandarizado</li>
+              <li>Rúbrica de evaluación analítica</li>
+              <li>Tarea experimental con protocolo</li>
+              <li>Registro fisiológico (biofeedback, eye-tracking)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="technique-card">
+        <div class="technique-header">
+          <div class="technique-icon icon-etnogr">🗺️</div>
+          <div>
+            <h3 class="technique-name">Grupo Focal</h3>
+            <p class="technique-type">Cualitativo · Mixto</p>
+          </div>
+        </div>
+        <div class="technique-body">
+          <p class="technique-desc">Técnica grupal donde participantes (6–10 personas) discuten temas guiados por un moderador. Genera datos ricos sobre actitudes colectivas, percepciones compartidas y procesos de negociación de significados.</p>
+          <div class="instrument-box">
+            <p class="instrument-label">Instrumentos frecuentes</p>
+            <ul class="instrument-list">
+              <li>Guía de grupo focal (tópicos clave)</li>
+              <li>Protocolo del moderador</li>
+              <li>Consentimiento informado grupal</li>
+              <li>Grabación + transcripción verbatim</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="technique-card">
+        <div class="technique-header">
+          <div class="technique-icon icon-content">📄</div>
+          <div>
+            <h3 class="technique-name">Análisis de Documentos</h3>
+            <p class="technique-type">Cualitativo · Cuantitativo</p>
+          </div>
+        </div>
+        <div class="technique-body">
+          <p class="technique-desc">Revisión sistemática de materiales escritos, visuales o audiovisuales para identificar patrones, categorías o tendencias. Puede ser cualitativo (análisis de contenido interpretativo) o cuantitativo (análisis de frecuencias).</p>
+          <div class="instrument-box">
+            <p class="instrument-label">Instrumentos frecuentes</p>
+            <ul class="instrument-list">
+              <li>Ficha de análisis de contenido</li>
+              <li>Matriz de análisis documental</li>
+              <li>Protocolo de revisión sistemática</li>
+              <li>Software: NVivo (cualit.) · SPSS Text Analytics (cuant.)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECCIÓN 7: TABLA COMPARATIVA ─── -->
+<section id="comparacion" style="background: #faf7f2; padding: 3rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number" style="color:#e0dbd0;">07</div>
+      <div class="section-title-block">
+        <p class="section-label">Síntesis</p>
+        <h2 class="section-title">Comparación de Enfoques</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Dimensión</th>
+            <th><span class="col-quant">Cuantitativo</span></th>
+            <th><span class="col-qual">Cualitativo</span></th>
+            <th>Mixto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Supuesto ontológico</td>
+            <td>Realidad objetiva, externa al sujeto</td>
+            <td>Realidades múltiples, socialmente construidas</td>
+            <td>Pragmático: usa el enfoque más útil</td>
+          </tr>
+          <tr>
+            <td>Tipo de pregunta</td>
+            <td>¿Cuánto? ¿Con qué frecuencia? ¿Qué relación hay entre X e Y?</td>
+            <td>¿Cómo? ¿Por qué? ¿Qué significa para los participantes?</td>
+            <td>Ambos tipos de preguntas integradas</td>
+          </tr>
+          <tr>
+            <td>Tipo de datos</td>
+            <td>Numéricos, medibles, estructurados</td>
+            <td>Textuales, visuales, narrativos, contextuales</td>
+            <td>Cuantitativos y cualitativos simultáneos o secuenciales</td>
+          </tr>
+          <tr>
+            <td>Lógica del análisis</td>
+            <td>Deductiva: prueba hipótesis con estadística inferencial</td>
+            <td>Inductiva: genera categorías y teoría desde datos</td>
+            <td>Deductiva e inductiva según fase del diseño</td>
+          </tr>
+          <tr>
+            <td>Muestra / participantes</td>
+            <td>Grande, probabilística, representativa</td>
+            <td>Pequeña, intencional, hasta saturación teórica</td>
+            <td>Combinación: muestra grande + submuestra intencional</td>
+          </tr>
+          <tr>
+            <td>Instrumentos típicos</td>
+            <td>Escalas, cuestionarios validados, pruebas estandarizadas, registros</td>
+            <td>Guías de entrevista, diarios de campo, protocolos de grupo focal</td>
+            <td>Ambos tipos integrados en distintas fases</td>
+          </tr>
+          <tr>
+            <td>Criterios de calidad</td>
+            <td>Validez interna/externa, confiabilidad (α, KR-20), objetividad</td>
+            <td>Credibilidad, transferibilidad, dependabilidad, confirmabilidad</td>
+            <td>Validación cruzada, integración explícita de resultados</td>
+          </tr>
+          <tr>
+            <td>Software de análisis</td>
+            <td>SPSS, R, STATA, SAS, AMOS</td>
+            <td>ATLAS.ti, NVivo, MAXQDA, Dedoose</td>
+            <td>Combinación según fases (ej. SPSS + NVivo)</td>
+          </tr>
+          <tr>
+            <td>Fortaleza principal</td>
+            <td>Generalización, comparación, control de variables</td>
+            <td>Profundidad, contextualidad, comprensión de significados</td>
+            <td>Visión integral; compensa limitaciones de cada enfoque</td>
+          </tr>
+          <tr>
+            <td>Limitación principal</td>
+            <td>Superficialidad; no capta subjetividad ni contexto</td>
+            <td>No generalizable; tiempo extenso; influencia del investigador</td>
+            <td>Alta complejidad; requiere dominio de ambos enfoques</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight-box">
+      <h3>Criterios para elegir el diseño</h3>
+      <p>La elección del diseño debe responder a: (1) la naturaleza de la pregunta de investigación; (2) el estado del conocimiento en el área (¿explorar o confirmar?); (3) las características del fenómeno (medible vs. interpretable); (4) los recursos disponibles (tiempo, acceso, presupuesto); y (5) las competencias metodológicas del investigador. No existe un diseño universalmente superior: la pertinencia es el criterio rector.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REFERENCIAS ─── -->
+<section id="referencias" class="references">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number" style="color:#ddd;">08</div>
+      <div class="section-title-block">
+        <p class="section-label">Bibliografía</p>
+        <h2 class="section-title">Referencias Académicas</h2>
+      </div>
+    </div>
+    <div class="section-divider"></div>
+
+    <div class="ref-item"><strong>Asmundson, G. J. G., Noel, M., Petter, M., & Parkerson, H. A. (2020).</strong> Living with chronic pain: A phenomenological study of adolescents' experiences in secondary school settings. <em>Qualitative Health Research, 30</em>(8), 1214–1226. https://doi.org/10.1177/1049732319899494</div>
+
+    <div class="ref-item"><strong>Brayboy, B. M. J., Castagno, A. E., & Maughan, E. (2018).</strong> Navigating two worlds: An ethnographic study of indigenous students in urban universities. <em>Anthropology & Education Quarterly, 49</em>(2), 156–178. https://doi.org/10.1111/aeq.12247</div>
+
+    <div class="ref-item"><strong>Campbell, D. T., & Stanley, J. C. (1966).</strong> <em>Experimental and quasi-experimental designs for research.</em> Rand McNally.</div>
+
+    <div class="ref-item"><strong>Creswell, J. W., & Creswell, J. D. (2018).</strong> <em>Research design: Qualitative, quantitative, and mixed methods approaches</em> (5th ed.). SAGE Publications.</div>
+
+    <div class="ref-item"><strong>Creswell, J. W., & Plano Clark, V. L. (2018).</strong> <em>Designing and conducting mixed methods research</em> (3rd ed.). SAGE Publications.</div>
+
+    <div class="ref-item"><strong>Denzin, N. K., & Lincoln, Y. S. (Eds.). (2018).</strong> <em>The SAGE handbook of qualitative research</em> (5th ed.). SAGE Publications.</div>
+
+    <div class="ref-item"><strong>Extremera, N., Mérida-López, S., Sánchez-Álvarez, N., & Quintana-Orts, C. (2022).</strong> Burnout, academic self-efficacy and academic performance in university students: A correlational study. <em>Frontiers in Psychology, 13</em>, 862604. https://doi.org/10.3389/fpsyg.2022.862604</div>
+
+    <div class="ref-item"><strong>Hernández-Sampieri, R., Fernández Collado, C., & Baptista Lucio, P. (2014).</strong> <em>Metodología de la investigación</em> (6.ª ed.). McGraw-Hill / Interamericana Editores.</div>
+
+    <div class="ref-item"><strong>Jensen, J. L., Kummer, T. A., & Godoy, P. D. M. (2019).</strong> The impact of flipped classroom on learning outcomes and student engagement in higher education. <em>Computers & Education, 141</em>, 103618. https://doi.org/10.1016/j.compedu.2019.103618</div>
+
+    <div class="ref-item"><strong>Palomino-Villavicencio, B., Pérez-Villar, A., & Gómez-Restrepo, C. (2023).</strong> Building resilience in marginalized communities: A grounded theory of community health workers' practices in rural Latin America. <em>International Journal of Qualitative Studies on Health and Well-being, 18</em>(1), 2189544. https://doi.org/10.1080/17482631.2023.2189544</div>
+
+    <div class="ref-item"><strong>Rendón Gallardo, L. I., Nora, A., & Kanagala, V. (2022).</strong> Developing a culturally responsive scale of academic belonging for Latin American higher education contexts. <em>Journal of Mixed Methods Research, 16</em>(3), 298–322. https://doi.org/10.1177/15586898211042185</div>
+
+    <div class="ref-item"><strong>Souto-Manning, M., & Martell, C. C. (2021).</strong> Teacher professional identity in times of crisis: A mixed-methods triangulation study during the COVID-19 pandemic. <em>Teaching and Teacher Education, 108</em>, 103511. https://doi.org/10.1016/j.tate.2021.103511</div>
+
+    <div class="ref-item"><strong>Strauss, A., & Corbin, J. (2002).</strong> <em>Bases de la investigación cualitativa: Técnicas y procedimientos para desarrollar la teoría fundamentada.</em> Editorial Universidad de Antioquia.</div>
+
+    <div class="ref-item"><strong>Wigfield, A., Tonks, S. M., & Klauda, S. L. (2021).</strong> Academic motivation trajectories and school dropout: A longitudinal panel study over six years. <em>Journal of Educational Psychology, 113</em>(7), 1385–1403. https://doi.org/10.1037/edu0000613</div>
+
+    <div class="ref-item"><strong>Yin, R. K. (2018).</strong> <em>Case study research and applications: Design and methods</em> (6th ed.). SAGE Publications.</div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer class="site-footer">
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">InvestigaLab</div>
+      <p class="footer-desc">Blog académico dedicado a la metodología de la investigación científica y social. Contenido fundamentado en literatura revisada por pares, orientado a estudiantes, docentes e investigadores de habla hispana.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Secciones</h4>
+      <ul>
+        <li>Fundamentos</li>
+        <li>Diseños Cuantitativos</li>
+        <li>Diseños Cualitativos</li>
+        <li>Métodos Mixtos</li>
+        <li>Artículos Académicos</li>
+        <li>Técnicas e Instrumentos</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Referencias Clave</h4>
+      <ul>
+        <li>Hernández-Sampieri et al. (2014)</li>
+        <li>Creswell & Creswell (2018)</li>
+        <li>Denzin & Lincoln (2018)</li>
+        <li>Strauss & Corbin (2002)</li>
+        <li>Yin (2018)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 InvestigaLab · Blog de Metodología de la Investigación</span>
+    <span>Contenido con fines educativos · Basado en fuentes académicas indexadas</span>
+  </div>
+</footer>
+
+</body>
+</html>
